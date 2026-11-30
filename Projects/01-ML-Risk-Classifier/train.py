@@ -1,36 +1,92 @@
-﻿import joblib
+﻿from pathlib import Path
+import joblib
+import pandas as pd
 from sklearn.datasets import load_breast_cancer
-from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, roc_auc_score
+from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, classification_report
 
-# 1. Load dataset & select top 6 key diagnostic features for clean UI sliders
-data = load_breast_cancer(as_frame=True)
-features = [
-    "mean radius", "mean texture", "mean perimeter",
-    "mean area", "mean smoothness", "mean compactness"
+ARTIFACT_PATH = Path("Projects/01-ML-Risk-Classifier/model.joblib")
+
+SELECTED_FEATURES = [
+    "mean radius",
+    "mean texture",
+    "mean perimeter",
+    "mean area",
+    "mean smoothness",
+    "mean compactness",
 ]
-X = data.frame[features]
-y = data.target  # 0 = Malignant (High Risk), 1 = Benign (Low Risk)
 
-# 2. Split into train and test sets
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42, stratify=y
-)
 
-# 3. Build and train ML pipeline
-pipeline = Pipeline([
-    ("scaler", StandardScaler()),
-    ("model", RandomForestClassifier(n_estimators=100, random_state=42))
-])
-pipeline.fit(X_train, y_train)
+def build_and_evaluate() -> None:
+    dataset = load_breast_cancer(as_frame=True)
+    X = dataset.frame[SELECTED_FEATURES].copy()
+    y = dataset.target.copy()
 
-# 4. Evaluate and save model
-preds = pipeline.predict(X_test)
-print(f"Test Accuracy: {accuracy_score(y_test, preds):.4f}")
-print(classification_report(y_test, preds, target_names=data.target_names))
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.20, random_state=42, stratify=y
+    )
 
-joblib.dump({"pipeline": pipeline, "features": features, "stats": X.describe()}, "Projects/01-ML-Risk-Classifier/model.joblib")
-print("Saved trained pipeline to Projects/01-ML-Risk-Classifier/model.joblib")
+    pipeline = Pipeline(
+        steps=[
+            ("scaler", StandardScaler()),
+            (
+                "classifier",
+                RandomForestClassifier(
+                    n_estimators=200,
+                    max_depth=8,
+                    min_samples_split=4,
+                    random_state=42,
+                ),
+            ),
+        ]
+    )
+
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    cv_scores = cross_val_score(pipeline, X_train, y_train, cv=cv, scoring="roc_auc")
+
+    pipeline.fit(X_train, y_train)
+    y_pred = pipeline.predict(X_test)
+    y_prob = pipeline.predict_proba(X_test)[:, 1]
+
+    metrics = {
+        "test_accuracy": float(accuracy_score(y_test, y_pred)),
+        "roc_auc": float(roc_auc_score(y_test, y_prob)),
+        "malignant_recall": float(recall_score(y_test, y_pred, pos_label=0)),
+        "malignant_precision": float(precision_score(y_test, y_pred, pos_label=0)),
+        "cv_auc_mean": float(cv_scores.mean()),
+        "total_samples": int(len(X)),
+    }
+
+    combined = X.copy()
+    combined["target"] = y
+    class_baselines = combined.groupby("target")[SELECTED_FEATURES].mean()
+
+    importances = pd.Series(
+        pipeline.named_steps["classifier"].feature_importances_,
+        index=SELECTED_FEATURES,
+    ).sort_values(ascending=True)
+
+    artifact = {
+        "pipeline": pipeline,
+        "features": SELECTED_FEATURES,
+        "summary_stats": X.describe(),
+        "class_baselines": class_baselines,
+        "feature_importances": importances,
+        "metrics": metrics,
+    }
+
+    ARTIFACT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(artifact, ARTIFACT_PATH)
+    print(
+        f"Saved model artifact -> {ARTIFACT_PATH} | "
+        f"Accuracy: {metrics['test_accuracy']:.2%} | "
+        f"ROC-AUC: {metrics['roc_auc']:.4f} | "
+        f"5-Fold CV AUC: {metrics['cv_auc_mean']:.4f}"
+    )
+
+
+if __name__ == "__main__":
+    build_and_evaluate()
