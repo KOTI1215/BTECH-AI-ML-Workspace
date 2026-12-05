@@ -1,7 +1,7 @@
-﻿# B.Tech AI & ML Workspace
+﻿# B.Tech AI & ML Engineering Workspace
 
-Isolated local Python 3.14 development workspace containing end-to-end AI, Machine Learning, Generative AI, and Web API projects.
+Isolated Python 3.14 development workspace containing modular Machine Learning, Generative AI, and Full-Stack Inference systems.
 
-## Projects
-1. **`Projects/01-ML-Risk-Classifier`**: End-to-end Scikit-Learn Random Forest pipeline (`train.py`) with an interactive Streamlit dashboard (`app.py`).
-2. **`Projects/02-GenAI-FastAPI-Assistant`**: REST API built with FastAPI and the `google-genai` SDK (`main.py`), featuring Swagger docs (`/docs`) and local demo fallback mode.
+## Portfolio Projects
+1. **[`Projects/01-ML-Risk-Classifier`](./Projects/01-ML-Risk-Classifier) — CellMorphix:** FastAPI + `scikit-learn` Random Forest cytology risk triage workstation featuring a Nordic Frost glassmorphism UI, animated SVG radial risk ring, polar morphology radar, biomarker sensitivity curves, and bulk CSV scoring.
+2. **[`Projects/02-GenAI-FastAPI-Assistant`](./Projects/02-GenAI-FastAPI-Assistant) — SynthMind Studio:** FastAPI + hybrid TF-IDF RAG and Google GenAI synthesis workbench featuring an Obsidian-Amber studio UI, inline SVG iconography, source citation retrieval, latency telemetry, and Markdown transcript export.
