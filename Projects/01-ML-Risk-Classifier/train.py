@@ -10,7 +10,7 @@ from sklearn.preprocessing import StandardScaler
 
 ARTIFACT_PATH = Path("Projects/01-ML-Risk-Classifier/model.joblib")
 
-SELECTED_FEATURES = [
+FEATURES = [
     "mean radius",
     "mean texture",
     "mean perimeter",
@@ -20,9 +20,9 @@ SELECTED_FEATURES = [
 ]
 
 
-def build_and_evaluate() -> None:
+def train_pipeline() -> None:
     dataset = load_breast_cancer(as_frame=True)
-    X = dataset.frame[SELECTED_FEATURES].copy()
+    X = dataset.frame[FEATURES].copy()
     y = dataset.target.copy()
 
     X_train, X_test, y_train, y_test = train_test_split(
@@ -35,7 +35,7 @@ def build_and_evaluate() -> None:
             (
                 "classifier",
                 RandomForestClassifier(
-                    n_estimators=200,
+                    n_estimators=220,
                     max_depth=8,
                     min_samples_split=4,
                     random_state=42,
@@ -45,48 +45,50 @@ def build_and_evaluate() -> None:
     )
 
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    cv_scores = cross_val_score(pipeline, X_train, y_train, cv=cv, scoring="roc_auc")
+    cv_auc = float(cross_val_score(pipeline, X_train, y_train, cv=cv, scoring="roc_auc").mean())
 
     pipeline.fit(X_train, y_train)
     y_pred = pipeline.predict(X_test)
     y_prob = pipeline.predict_proba(X_test)[:, 1]
 
-    metrics = {
-        "test_accuracy": float(accuracy_score(y_test, y_pred)),
-        "roc_auc": float(roc_auc_score(y_test, y_prob)),
-        "malignant_recall": float(recall_score(y_test, y_pred, pos_label=0)),
-        "malignant_precision": float(precision_score(y_test, y_pred, pos_label=0)),
-        "cv_auc_mean": float(cv_scores.mean()),
-        "total_samples": int(len(X)),
-    }
-
     combined = X.copy()
     combined["target"] = y
-    class_baselines = combined.groupby("target")[SELECTED_FEATURES].mean()
+    baselines = combined.groupby("target")[FEATURES].mean()
 
     importances = pd.Series(
-        pipeline.named_steps["classifier"].feature_importances_,
-        index=SELECTED_FEATURES,
-    ).sort_values(ascending=True)
+        pipeline.named_steps["classifier"].feature_importances_, index=FEATURES
+    ).sort_values(ascending=False)
+
+    feature_meta = {}
+    for feat in FEATURES:
+        feature_meta[feat] = {
+            "label": feat.replace("mean ", "").title(),
+            "min": round(float(X[feat].min()), 4),
+            "max": round(float(X[feat].max()), 4),
+            "mean": round(float(X[feat].mean()), 4),
+            "benign_mean": round(float(baselines.loc[1, feat]), 4),
+            "malignant_mean": round(float(baselines.loc[0, feat]), 4),
+            "importance": round(float(importances[feat]), 4),
+        }
 
     artifact = {
         "pipeline": pipeline,
-        "features": SELECTED_FEATURES,
-        "summary_stats": X.describe(),
-        "class_baselines": class_baselines,
-        "feature_importances": importances,
-        "metrics": metrics,
+        "features": FEATURES,
+        "feature_meta": feature_meta,
+        "metrics": {
+            "accuracy": round(float(accuracy_score(y_test, y_pred)), 4),
+            "roc_auc": round(float(roc_auc_score(y_test, y_prob)), 4),
+            "cv_auc": round(cv_auc, 4),
+            "malignant_recall": round(float(recall_score(y_test, y_pred, pos_label=0)), 4),
+            "malignant_precision": round(float(precision_score(y_test, y_pred, pos_label=0)), 4),
+            "cohort_size": int(len(X)),
+        },
     }
 
     ARTIFACT_PATH.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(artifact, ARTIFACT_PATH)
-    print(
-        f"Saved model artifact -> {ARTIFACT_PATH} | "
-        f"Accuracy: {metrics['test_accuracy']:.2%} | "
-        f"ROC-AUC: {metrics['roc_auc']:.4f} | "
-        f"5-Fold CV AUC: {metrics['cv_auc_mean']:.4f}"
-    )
+    print(f"Artifact saved -> {ARTIFACT_PATH} | Accuracy: {artifact['metrics']['accuracy']:.2%} | ROC-AUC: {artifact['metrics']['roc_auc']:.4f}")
 
 
 if __name__ == "__main__":
-    build_and_evaluate()
+    train_pipeline()
