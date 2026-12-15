@@ -1,5 +1,7 @@
 ﻿# ChurnGuard AI — Customer Retention Command Center
 
+**Live Demo:** https://churnguard-ai.onrender.com
+
 End-to-end SQL + Machine Learning customer churn prediction, cohort revenue analytics, and interactive 'What-If' retention intervention simulator built with Python, SQLite, Scikit-learn, Plotly, and Streamlit.
 
 ## Core Capabilities
