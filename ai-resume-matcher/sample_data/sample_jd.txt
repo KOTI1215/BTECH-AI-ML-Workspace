@@ -1,0 +1,12 @@
+﻿Role: Junior AI / Machine Learning Engineer
+Location: Bengaluru / Hyderabad (Hybrid)
+
+Responsibilities:
+- Design, train, and evaluate machine learning and natural language processing models using Python and Scikit-learn.
+- Build end-to-end data preprocessing pipelines with Pandas and NumPy.
+- Develop interactive analytical web dashboards using Streamlit or FastAPI.
+- Query structured datasets using SQL and collaborate with engineering teams via Git and GitHub.
+- Deploy containerized ML services using Docker and AWS.
+
+Required Skills:
+Python, Machine Learning, NLP, Scikit-learn, Pandas, NumPy, SQL, Streamlit, Git, Docker, AWS, Problem Solving, Communication.

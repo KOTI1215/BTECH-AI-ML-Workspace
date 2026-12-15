@@ -1,0 +1,11 @@
+﻿BOORI KOTESWARA RAO
+B.Tech Computer Science & Engineering (AI & ML)
+Skills: Python, SQL, Machine Learning, NLP, Scikit-learn, Pandas, NumPy, Streamlit, Git, GitHub, Data Visualization, Problem Solving, Teamwork.
+
+Projects:
+1. Customer Churn Prediction & Analytics
+- Built an end-to-end machine learning classification pipeline in Python using Scikit-learn and Pandas, improving recall by 14%.
+- Queried customer transaction records with SQL and deployed an interactive Streamlit dashboard.
+
+2. Credit Card Fraud Detection
+- Engineered features on imbalanced financial transaction datasets using NumPy and Scikit-learn.
