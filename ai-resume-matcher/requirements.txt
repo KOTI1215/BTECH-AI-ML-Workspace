@@ -1,10 +1,7 @@
-﻿
-nltk==3.10.4
-pandas==3.1.2
-plotly==7.2.0
-pypdf==7.4.0
-pytest==9.2.0
-scikit-learn==1.10.0
-streamlit==1.68.0
-
-
+streamlit
+pypdf
+scikit-learn
+pandas
+nltk
+plotly
+pytest
