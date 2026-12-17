@@ -31,3 +31,5 @@ vision-x/
 ├── outputs/
 └── tests/
     └── test_vision_x.py        # pytest unit test suite
+    **Live Demo:** [Launch VISION-X on Render](https://your-vision-x-url.onrender.com)
+*(Note: Hosted on Render's free tier, so the app may take ~30–60 seconds to wake up if it has been idle.)*
